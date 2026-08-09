@@ -221,7 +221,9 @@ def render_page(result=None, error=None, values=None):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8f6">
   <title>Atmosphere | US AQI Forecast</title>
+  <script>document.documentElement.dataset.theme=localStorage.getItem('atmosphere-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light');</script>
   <style>
     :root {{ --ink:#102229; --muted:#5f747a; --paper:#f6f8f6; --line:#d8e2df; --teal:#087b79; --deep:#063f4d; --sun:#e6a24b; }}
     * {{ box-sizing:border-box; }}
@@ -233,6 +235,9 @@ def render_page(result=None, error=None, values=None):
     .brand-mark {{ width:28px; height:28px; border:2px solid #b8ddd6; border-radius:50%; position:relative; }}
     .brand-mark:after {{ content:""; position:absolute; inset:6px; border-radius:50%; background:#e7b15e; }}
     .nav-note {{ font-size:13px; color:#c6d9d9; }}
+    .nav-actions {{ display:flex; align-items:center; gap:12px; }}
+    .theme-toggle {{ min-height:38px; min-width:38px; padding:0 11px; border:1px solid rgba(255,255,255,.28); border-radius:999px; background:rgba(1,24,32,.35); box-shadow:none; color:white; font-size:17px; line-height:1; }}
+    .theme-toggle:hover {{ background:rgba(255,255,255,.14); }}
     .hero-copy {{ padding:54px 0 62px; max-width:650px; }}
     .eyebrow {{ margin:0 0 14px; color:#c0e0db; font-size:12px; font-weight:750; letter-spacing:0; text-transform:uppercase; }}
     h1 {{ margin:0; max-width:640px; font-size:clamp(40px,6vw,68px); line-height:1.03; letter-spacing:0; }}
@@ -286,14 +291,26 @@ def render_page(result=None, error=None, values=None):
     .insight-inner {{ width:min(1180px,calc(100% - 40px)); margin:auto; display:grid; grid-template-columns:repeat(3,1fr); gap:28px; padding:24px 0; }}
     .insight b {{ display:block; margin-bottom:4px; font-size:14px; }} .insight span {{ color:var(--muted); font-size:12px; line-height:1.45; }}
     footer {{ background:#0b232b; color:#b8c8c8; }} .footer-inner {{ display:flex; justify-content:space-between; gap:16px; padding:18px 0; font-size:12px; }}
-    @media (max-width:820px) {{ .workspace {{ grid-template-columns:1fr; margin-top:-18px; }} .hero {{ min-height:330px; }} .hero-copy {{ padding:42px 0 48px; }} }}
-    @media (max-width:560px) {{ .hero-inner,.workspace,.footer-inner,.insight-inner {{ width:min(100% - 28px,1180px); }} .nav-note {{ display:none; }} .hero-copy {{ padding-top:36px; }} .fields {{ grid-template-columns:1fr; gap:17px; }} .tool,.result {{ padding:21px; }} input,select {{ min-height:48px; font-size:16px; }} input[type=range] {{ min-height:34px; }} .range-line {{ gap:8px; }} .button-row {{ align-items:stretch; flex-direction:column; }} button {{ width:100%; min-height:50px; }} .aqi-summary {{ align-items:flex-start; }} .aqi-ring {{ width:95px; height:95px; }} .aqi-ring>div {{ width:75px; height:75px; }} .aqi-ring strong {{ font-size:26px; }} .prob-row {{ grid-template-columns:minmax(110px,1fr) minmax(55px,1fr) 31px; }} .insight-inner {{ grid-template-columns:1fr; gap:14px; }} .footer-inner {{ flex-direction:column; }} }}
+    [data-theme="dark"] {{ --ink:#e9f2f0; --muted:#9db1b0; --paper:#09171b; --line:#294047; --teal:#42c7bf; --deep:#b6e6df; }}
+    [data-theme="dark"] .tool,[data-theme="dark"] .result {{ background:#102228; box-shadow:0 16px 38px rgba(0,0,0,.28); }}
+    [data-theme="dark"] label,[data-theme="dark"] .field-label {{ color:#c7d7d4; }}
+    [data-theme="dark"] input,[data-theme="dark"] select {{ background:#0b1b20; border-color:#385059; color:var(--ink); color-scheme:dark; }}
+    [data-theme="dark"] .step {{ background:#17383b; }}
+    [data-theme="dark"] .button-row {{ border-color:var(--line); }}
+    [data-theme="dark"] .result-empty {{ background:linear-gradient(145deg,#102228,#0b1b20); }}
+    [data-theme="dark"] .aqi-ring {{ background:conic-gradient(var(--tone,#42c7bf) calc(var(--score,0)*1%),#263b40 0); }}
+    [data-theme="dark"] .aqi-ring>div {{ background:#102228; }}
+    [data-theme="dark"] .bar,[data-theme="dark"] .empty-meter span {{ background:#263b40; }}
+    [data-theme="dark"] .insight {{ background:#0c1d21; }}
+    [data-theme="dark"] .error {{ background:#351d1e; color:#ffb5ad; }}
+    @media (max-width:820px) {{ .workspace {{ grid-template-columns:1fr; margin-top:-18px; }} .hero {{ min-height:330px; }} .hero-copy {{ padding:42px 0 48px; }} .result {{ min-height:0; }} }}
+    @media (max-width:560px) {{ html,body {{ max-width:100%; overflow-x:hidden; }} .hero-inner,.workspace,.footer-inner,.insight-inner {{ width:min(100% - 28px,1180px); }} .nav {{ height:64px; }} .nav-note {{ display:none; }} .theme-toggle {{ min-width:44px; min-height:44px; }} .hero-copy {{ padding-top:36px; }} h1 {{ font-size:clamp(38px,12vw,52px); }} .hero-copy p {{ font-size:15px; }} .fields {{ grid-template-columns:1fr; gap:17px; }} .field.wide {{ grid-column:auto; }} .tool,.result {{ padding:19px; }} .panel-head {{ margin-bottom:21px; }} input,select {{ min-height:48px; font-size:16px; }} input[type=range] {{ min-height:40px; }} .range-line {{ gap:8px; }} .button-row {{ align-items:stretch; flex-direction:column; }} .button-row small {{ order:2; }} button:not(.theme-toggle) {{ width:100%; min-height:50px; }} .aqi-summary {{ align-items:flex-start; }} .aqi-ring {{ width:92px; height:92px; }} .aqi-ring>div {{ width:72px; height:72px; }} .aqi-ring strong {{ font-size:25px; }} .prob-row {{ grid-template-columns:minmax(92px,1fr) minmax(45px,1fr) 31px; gap:6px; }} .insight-inner {{ grid-template-columns:1fr; gap:14px; }} .footer-inner {{ flex-direction:column; }} }}
   </style>
 </head>
 <body>
   <section class="hero">
     <div class="hero-inner">
-      <nav class="nav"><div class="brand"><span class="brand-mark"></span>Atmosphere</div><span class="nav-note">US air-quality forecasting studio</span></nav>
+      <nav class="nav"><div class="brand"><span class="brand-mark"></span>Atmosphere</div><div class="nav-actions"><span class="nav-note">US air-quality forecasting studio</span><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">◐</button></div></nav>
       <div class="hero-copy"><p class="eyebrow">AQI scenario explorer</p><h1>See the air before you step outside.</h1><p>Explore a historical AQI forecast using location, season, pollutant, and monitoring context.</p><div class="hero-stats"><span>US historical data</span><span>1980-2022 observations</span><span>XGBoost models</span></div></div>
     </div>
   </section>
@@ -326,6 +343,10 @@ def render_page(result=None, error=None, values=None):
     function sync() {{ document.getElementById('month-label').textContent=months[Number(month.value)-1]; document.getElementById('day-label').textContent=day.value; document.getElementById('sites-label').textContent=sites.value+' sites'; weekday.value=weekdays[Number(weekdayValue.value)]; }}
     [month,day,sites].forEach(item=>item.addEventListener('input',sync));
     weekday.addEventListener('change',()=>{{ weekdayValue.value=String(weekdays.indexOf(weekday.value)); }});
+    const themeToggle=document.getElementById('theme-toggle');
+    function syncTheme() {{ const dark=document.documentElement.dataset.theme==='dark'; themeToggle.textContent=dark?'☀':'☾'; themeToggle.setAttribute('aria-label',dark?'Use light mode':'Use dark mode'); document.querySelector('meta[name="theme-color"]').content=dark?'#09171b':'#f6f8f6'; }}
+    themeToggle.addEventListener('click',()=>{{ const next=document.documentElement.dataset.theme==='dark'?'light':'dark'; document.documentElement.dataset.theme=next; localStorage.setItem('atmosphere-theme',next); syncTheme(); }});
+    syncTheme();
     sync();
   </script>
 </body>
